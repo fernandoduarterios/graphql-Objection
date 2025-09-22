@@ -1,0 +1,43 @@
+input CredencialesSignIn {
+    correo: String!
+    password: String!
+  }
+
+  input CredencialesSignUp {
+    correo: String!
+    password: String!
+    nombre: String!
+    apellido: String!
+  }
+
+ 
+type MacroProceso {
+    idMacro: ID!
+    descripcionMacro: String
+    codigoMacro: String
+  }
+
+type User {
+    idUsuario: ID!
+    correo: String
+    password: String
+    nombre: String
+    apellido: String
+ }
+
+type Query {
+    macroProcesoById(idMacro:ID!): MacroProceso!
+    macroProcesos: [MacroProceso!]!
+  }
+
+type AuthPayload {
+    token: String
+    user: User
+  }
+
+type Mutation {
+    createMacroProceso(descripcionMacro: String, codigoMacro: String, CreadoPor:String):MacroProceso!
+    signUp(credenciales: CredencialesSignUp!): AuthPayload
+    signIn(credenciales: CredencialesSignIn!): AuthPayload
+
+  }

@@ -1,0 +1,185 @@
+{
+    "name": "@bnr/project-one-backend",
+    "version": "0.0.0",
+    "description": "Backend for Classical Conversations ProjectONE",
+    "main": "server.js",
+    "scripts": {
+      "watch:dotenv": "chokidar '.env' -c 'sync-dotenv'",
+      "generate:types": "json2ts -i 'src/schemas' -o 'src/types' --unknownAny --cwd 'src/schemas'",
+      "watch:schemas": "chokidar 'src/schemas' -c 'scripts/on-schema-change \"{event}\" \"{path}\"'",
+      "dev": "npm run generate:types && npm run build && concurrently -n json2ts,dotenv,cp,tsc,server 'npm run watch:schemas' 'npm run watch:dotenv' 'chokidar \"src/schemas/*.json\" -c \"cp -Rp {path} build/{path}\"' 'tsc --watch --preserveWatchOutput' 'nodemon --watch .env --watch build -e js,json --delay 2.5ms --ignore \"build/**/*.test.js\" build/server.js'",
+      "postinstall": "patch-package",
+      "lint": "eslint --max-warnings=0 --format=codeframe '*.ts' src/",
+      "build": "tsc -p tsconfig.json",
+      "postbuild": "cp -Rp src/schemas/*.json build/src/schemas/; cp src/util/zcta.json.brotli build/src/util/zcta.json.brotli; cp src/util/places.json.brotli build/src/util/places.json.brotli",
+      "start": "TZ=UTC node build/server.js",
+      "pretest": "licensee --errors-only --production",
+      "test": "env RDS_DB_NAME=t_cc TZ=UTC node --expose-gc --max-old-space-size=4096 node_modules/.bin/jest --verbose --color --logHeapUsage --testPathIgnorePatterns src/seeds_tests/ --maxWorkers=8",
+      "test:watch": "npm test -- --watch",
+      "test:seeds": "env RDS_DB_NAME=t_cc IS_SEED_TEST=true TZ=UTC node --expose-gc --max-old-space-size=4096 node_modules/.bin/jest --verbose --color --runInBand --logHeapUsage src/seeds_tests/",
+      "test:seeds:watch": "npm run test:seeds -- --watch",
+      "knex:migrate:make": "knex migrate:make",
+      "knex:migrate:latest": "knex migrate:latest",
+      "knex:migrate:rollback": "knex migrate:rollback",
+      "knex:seed:make": "knex seed:make",
+      "knex:seed:run": "knex seed:run"
+    },
+    "repository": {
+      "type": "git",
+      "url": "https://gitlab.classicaltesting.net/bnr/project-one-backend.git"
+    },
+    "author": "Classical Conversations <https://www.classicalconversations.com/>",
+    "license": "UNLICENSED",
+    "eslintConfig": {
+      "parser": "@typescript-eslint/parser",
+      "parserOptions": {
+        "project": [
+          "./tsconfig.json"
+        ]
+      },
+      "plugins": [
+        "@typescript-eslint",
+        "wix-editor"
+      ],
+      "extends": [
+        "plugin:@typescript-eslint/recommended"
+      ],
+      "rules": {
+        "@typescript-eslint/no-floating-promises": [
+          "error",
+          {
+            "ignoreVoid": true
+          }
+        ],
+        "wix-editor/no-instanceof-array": "error",
+        "wix-editor/no-unneeded-match": "error",
+        "wix-editor/prefer-filter": "error",
+        "wix-editor/prefer-ternary": "error",
+        "wix-editor/return-boolean": "error",
+        "wix-editor/simplify-boolean-expression": "error"
+      }
+    },
+    "husky": {
+      "hooks": {
+        "pre-commit": "pretty-quick --staged"
+      }
+    },
+    "prettier": {
+      "singleQuote": true,
+      "trailingComma": "es5",
+      "semi": false
+    },
+    "jest": {
+      "testTimeout": 30000,
+      "projects": [
+        {
+          "displayName": "test",
+          "preset": "ts-jest",
+          "testEnvironment": "node",
+          "globalSetup": "<rootDir>/src/globalSetup.ts",
+          "clearMocks": true,
+          "resetMocks": true,
+          "restoreMocks": true,
+          "reporters": [
+            "default",
+            "jest-junit"
+          ],
+          "setupFilesAfterEnv": [
+            "<rootDir>/src/setupTests.ts"
+          ],
+          "testPathIgnorePatterns": [
+            "/node_modules/",
+            "<rootDir>/build/"
+          ],
+          "modulePathIgnorePatterns": [
+            "<rootDir>/build/"
+          ],
+          "moduleFileExtensions": [
+            "ts",
+            "json",
+            "js"
+          ]
+        }
+      ]
+    },
+    "jest-junit": {
+      "outputName": "jest-junit.xml",
+      "suiteNameTemplate": "{filename}",
+      "classNameTemplate": "{filename}",
+      "includeConsoleOutput": true,
+      "ancestorSeparator": " › "
+    },
+    "dependencies": {
+      "@hubspot/api-client": "^3.4.1",
+      "adm-zip": "^0.5.9",
+      "aws-cli-js": "^2.2.3",
+      "discourse-sso": "^1.0.5",
+      "dotenv": "^8.2.0",
+      "email-validation": "^0.1.2",
+      "factory-bot-ts": "^0.1.5",
+      "faker": "^5.1.0",
+      "fastify": "^3.7.0",
+      "fastify-auth": "^1.0.1",
+      "fastify-cookie": "^4.1.0",
+      "fastify-cors": "^4.1.0",
+      "fastify-env": "^2.1.0",
+      "fastify-express": "^0.3.2",
+      "fastify-session": "^5.2.1",
+      "fastify-swagger": "^4.5.0",
+      "hashids": "^2.2.8",
+      "http-proxy-middleware": "^1.0.6",
+      "knex": "^0.95.9",
+      "maildev": "^1.1.0",
+      "nodemailer": "^6.6.3",
+      "objection": "^3.0.0-alpha.4",
+      "objection-password": "^3.0.0",
+      "patch-package": "^6.4.7",
+      "replay": "^2.4.0",
+      "request": "^2.88.2",
+      "spacetime": "^6.16.2",
+      "tedious": "^12.2.0",
+      "ts-node": "^9.0.0",
+      "usps-webtools-promise": "^3.1.4"
+    },
+    "devDependencies": {
+      "@apidevtools/swagger-parser": "^10.0.2",
+      "@tsconfig/node14": "^1.0.0",
+      "@types/adm-zip": "^0.4.34",
+      "@types/bcrypt": "^3.0.0",
+      "@types/discourse-sso": "^1.0.0",
+      "@types/dotenv": "^8.2.0",
+      "@types/faker": "^5.1.5",
+      "@types/jest": "^26.0.15",
+      "@types/maildev": "0.0.1",
+      "@types/node": "^14.17.3",
+      "@types/nodemailer": "^6.4.4",
+      "@types/request": "^2.48.6",
+      "@types/tedious": "^4.0.5",
+      "@typescript-eslint/eslint-plugin": "^4.31.2",
+      "@typescript-eslint/parser": "^4.31.2",
+      "eslint": "^7.12.1",
+      "eslint-plugin-wix-editor": "^3.3.0",
+      "jest": "^26.6.1",
+      "jest-junit": "^12.0.0",
+      "json-schema-to-typescript": "^9.1.1",
+      "licensee": "^8.1.0",
+      "mockdate": "^3.0.5",
+      "pino-pretty": "^4.5.0",
+      "ts-jest": "^26.4.3",
+      "typescript": "^4.4.3",
+      "wait-for-throwable": "^1.0.1"
+    },
+    "optionalDependencies": {
+      "chokidar-cli": "^2.1.0",
+      "concurrently": "^5.3.0",
+      "husky": "^4.3.0",
+      "nodemon": "^2.0.6",
+      "prettier": "^2.1.2",
+      "pretty-quick": "^3.1.0",
+      "sync-dotenv": "^2.6.2"
+    },
+    "volta": {
+      "node": "14.17.3"
+    }
+  }
+  

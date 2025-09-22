@@ -1,0 +1,9 @@
+# Directorios de salidas
+build/
+dist/
+
+# Direcotrio de dependencias
+node_modules/
+
+#Archivo de configuracion
+.env

@@ -1,0 +1,62 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "Trabajo monografico de Fernando Jose Duarte Mejia UNI IES",
+  "main": "dist/index.js",
+  "type": "module",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "generate": "graphql-codegen --config codegen.ts",
+    "compile": "npm run generate && tsc -p tsconfig.json",
+    "start": "npm run compile && node ./dist/index.js",
+    "dev": "npm run compile && nodemon --watch src ./dist/index.js",
+    "lint": "eslint --max-warnings=0 --format=codeframe '*.ts' src/",
+    "create_migration": "ts-node -r ./node_modules/ts-node/register/index.js ./node_modules/knex/bin/cli.js migrate:make --knexfile ./knexfile.ts --esm",
+    "run_last_migration": "ts-node -r ./node_modules/ts-node/register/index.js ./node_modules/knex/bin/cli.js migrate:latest --knexfile ./knexfile.ts --esm",
+    "rollback_last_migration": "knex migrate:rollback",
+    "knex:migrate:next": "knex migrate:up",
+    "knex:migrate:back": "knex migrate:down",
+    "create_seed": "knex seed:make",
+    "run_seeds": "knex seed:run"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "optionalDependencies": {
+    "nodemon": "^2.0.19"
+  },
+  "devDependencies": {
+    "@graphql-codegen/cli": "3.2.2",
+    "@graphql-codegen/introspection": "3.0.1",
+    "@graphql-codegen/typescript": "3.0.2",
+    "@graphql-codegen/typescript-document-nodes": "3.0.2",
+    "@graphql-codegen/typescript-resolvers": "3.1.1",
+    "@types/cors": "^2.8.13",
+    "@types/express": "^4.17.17",
+    "@types/jsonwebtoken": "^9.0.1",
+    "@types/lodash": "^4.14.191",
+    "@types/node": "^18.19.50",
+    "@types/pg": "^8.6.6",
+    "@typescript-eslint/eslint-plugin": "^5.52.0",
+    "@typescript-eslint/parser": "^5.52.0",
+    "eslint": "^8.34.0",
+    "eslint-formatter-codeframe": "^7.32.1",
+    "ts-node": "^10.9.2",
+    "typescript": "^4.9.5"
+  },
+  "dependencies": {
+    "@apollo/server": "^4.3.3",
+    "body-parser": "^1.20.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.0.1",
+    "email-validator": "^2.0.4",
+    "express": "^4.18.2",
+    "graphql": "^16.6.0",
+    "jsonwebtoken": "^9.0.0",
+    "knex": "^2.4.2",
+    "lodash": "^4.17.21",
+    "objection": "^3.0.1",
+    "objection-password": "^3.0.0",
+    "pg": "^8.9.0"
+  }
+}
